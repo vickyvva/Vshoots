@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vshoots — Photography by Vishal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#30221c;background:#f8f4eb;font:15px Arial,sans-serif}
+header,footer,nav,.controls{display:flex;align-items:center;justify-content:space-between}
+header,footer{padding:22px 5vw}
+header{border-bottom:1px solid #30221c33}
+.logo{font:bold 38px Georgia;letter-spacing:-3px}
+em,.logo span{color:#a13d20}
+button,a{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;text-decoration:none}
+button:hover,a:hover{color:#a13d20}
+nav{gap:4vw}
+main{display:grid;grid-template-columns:43% 57%;align-items:center;padding:4vw 5vw}
+section{padding-right:4vw}
+small,footer{font:11px monospace;letter-spacing:.13em;text-transform:uppercase}
+h1,h2{font:normal clamp(52px,6.9vw,132px)/.98 Georgia;letter-spacing:-.065em;margin:32px 0}
+p{line-height:1.6;max-width:34ch}
+.controls{margin-top:48px;max-width:310px}
+.round{border:1px solid;border-radius:50%;width:48px;height:48px;font-size:22px}
+figure{margin:0;position:relative}
+img{width:100%;display:block;object-fit:cover;height:clamp(440px,69vh,900px)}
+figcaption{position:absolute;bottom:0;width:100%;padding:60px 5% 5%;background:linear-gradient(transparent,#160900ba);color:white;font:italic 34px Georgia}
+footer{border-top:1px solid #30221c33;gap:16px;line-height:1.6}
+dialog{background:#f8f4eb;color:inherit;padding:36px;border:0;width:min(94%,620px)}
+dialog::backdrop{background:#20160ec9}
+h2{font-size:46px}
+.close{float:right;font-size:26px}
+#gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#gallery img{height:auto;aspect-ratio:1;margin-bottom:8px}
+@media(max-width:740px){
+main{display:flex;flex-direction:column-reverse;align-items:stretch}
+img{height:auto;aspect-ratio:1}
+section{padding:28px 0 4px}
+h1{margin:16px 0;font-size:14vw}
+.controls{margin:20px 0;max-width:none}
+.logo{font-size:31px}
+footer{font-size:9px}
+header{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><a class="logo" href="./">vshoots<span>.</span></a>
+<nav><button id="browse">Portfolio</button><button id="about">About</button></nav></header>
+<main>
+<section>
+<small>Photography by Vishal</small>
+<h1>Life in<br><em>still frames.</em></h1>
+<p>From a quick glance across a crowded wedding to a quiet afternoon in the studio.</p>
+<div class="controls">
+<button class="round" id="prev" aria-label="Previous photo">←</button>
+<small id="count">01 / 04</small>
+<button class="round" id="next" aria-label="Next photo">→</button>
+</div>
+</section>
+<figure aria-live="polite"><img id="photo" src="1.jpg" alt="Bride laughing beneath a red veil"><figcaption id="caption">Weddings</figcaption></figure>
+</main>
+<footer><span>vshoots / Portfolio preview</span><span>AI-generated sample images</span></footer>
+<dialog id="portfolio" aria-label="Portfolio"><button class="close" aria-label="Close">×</button><h2>Portfolio</h2><div id="gallery"></div></dialog>
+<dialog id="bio" aria-label="About"><button class="close" aria-label="Close">×</button><h2>About vshoots</h2><p>Vishal’s photography portfolio brings weddings, couples, portraits and fashion together. Explore the four collections using the arrows or swipe across the photograph.</p><p>This preview uses AI-generated images to demonstrate the layout.</p></dialog>
+<script>
+const get=id=>document.getElementById(id);
+const shots=[
+ ['Weddings','Bride laughing beneath a red veil'],
+ ['Couples','Couple walking along the shore at dusk'],
+ ['Portraits','Black and white studio portrait'],
+ ['Fashion','Saffron sari against sandstone arches']
+];
+let current=0;
+function show(index){
+ current=(index+shots.length)%shots.length;
+ get('photo').src=(current+1)+'.jpg';
+ get('photo').alt=shots[current][1];
+ get('caption').textContent=shots[current][0];
+ get('count').textContent='0'+(current+1)+' / 04';
+}
+shots.forEach(([name],i)=>{
+ const button=document.createElement('button');
+ const img=new Image();
+ img.src=(i+1)+'.jpg';
+ img.alt='';
+ button.append(img,name);
+ button.onclick=()=>{show(i);get('portfolio').close()};
+ get('gallery').append(button);
+});
+get('browse').onclick=()=>get('portfolio').showModal();
+get('about').onclick=()=>get('bio').showModal();
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+get('next').onclick=()=>show(current+1);
+get('prev').onclick=()=>show(current-1);
+document.onkeydown=e=>{
+ if(document.querySelector('dialog[open]'))return;
+ if(e.key==='ArrowLeft')show(current-1);
+ if(e.key==='ArrowRight')show(current+1);
+};
+let start;
+get('photo').ontouchstart=e=>start=e.touches[0].clientX;
+get('photo').ontouchend=e=>{
+ const dx=start-e.changedTouches[0].clientX;
+ if(Math.abs(dx)>50)show(current+Math.sign(dx));
+};
+</script>
+</body>
+</html>
