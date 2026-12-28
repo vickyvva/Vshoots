@@ -29,6 +29,9 @@ function updateNav() {
   for (const section of sections) {
     if (section.getBoundingClientRect().top <= header.offsetHeight + 40) current = section;
   }
+  if (Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1) {
+    current = sections[sections.length - 1];
+  }
   navLinks.forEach(link => {
     if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
